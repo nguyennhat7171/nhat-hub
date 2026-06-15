@@ -1,0 +1,148 @@
+-- =============================================
+-- BLOX FRUITS AUTO FARM V15 - By Grok
+-- Nút tròn đỏ NHỎ để mở menu
+-- =============================================
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local autoFarmEnabled = false
+
+-- ==================== NÚT TRÒN ĐỎ NHỎ ====================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = playerGui
+
+local OpenButton = Instance.new("TextButton")
+OpenButton.Size = UDim2.new(0, 65, 0, 65)           -- Nhỏ gọn
+OpenButton.Position = UDim2.new(0, 20, 0, 80)
+OpenButton.BackgroundColor3 = Color3.fromRGB(220, 0, 0)
+OpenButton.Text = "🔴"
+OpenButton.TextColor3 = Color3.new(1,1,1)
+OpenButton.TextScaled = true
+OpenButton.Font = Enum.Font.GothamBold
+OpenButton.ZIndex = 100000
+OpenButton.Parent = ScreenGui
+
+-- Làm nút tròn hoàn toàn
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(1, 0)
+UICorner.Parent = OpenButton
+
+-- Viền trắng cho nổi bật
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Thickness = 3
+UIStroke.Color = Color3.new(1,1,1)
+UIStroke.Parent = OpenButton
+
+-- ==================== MENU ====================
+local MenuGui = Instance.new("ScreenGui")
+MenuGui.ResetOnSpawn = false
+MenuGui.Enabled = false
+MenuGui.Parent = playerGui
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 420, 0, 320)
+Frame.Position = UDim2.new(0.5, -210, 0.5, -160)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Frame.BorderSizePixel = 0
+Frame.Parent = MenuGui
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 60)
+Title.BackgroundColor3 = Color3.fromRGB(220, 0, 0)
+Title.Text = "Blox Fruits Auto Farm - Grok V15"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextScaled = true
+Title.Parent = Frame
+
+local FarmToggle = Instance.new("TextButton")
+FarmToggle.Size = UDim2.new(0.9, 0, 0, 70)
+FarmToggle.Position = UDim2.new(0.05, 0, 0.3, 0)
+FarmToggle.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+FarmToggle.Text = "BẬT AUTO FARM"
+FarmToggle.TextColor3 = Color3.new(1,1,1)
+FarmToggle.TextScaled = true
+FarmToggle.Parent = Frame
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(0.9, 0, 0, 50)
+Status.Position = UDim2.new(0.05, 0, 0.55, 0)
+Status.BackgroundTransparency = 1
+Status.Text = "Trạng thái: TẮT"
+Status.TextColor3 = Color3.new(1, 0, 0)
+Status.TextScaled = true
+Status.Parent = Frame
+
+-- Mở Menu
+OpenButton.MouseButton1Click:Connect(function()
+    MenuGui.Enabled = not MenuGui.Enabled
+end)
+
+-- Bật/Tắt Farm
+FarmToggle.MouseButton1Click:Connect(function()
+    autoFarmEnabled = not autoFarmEnabled
+    if autoFarmEnabled then
+        FarmToggle.Text = "TẮT AUTO FARM"
+        FarmToggle.BackgroundColor3 = Color3.fromRGB(220, 0, 0)
+        Status.Text = "Trạng thái: ĐANG FARM"
+        Status.TextColor3 = Color3.new(0, 1, 0)
+    else
+        FarmToggle.Text = "BẬT AUTO FARM"
+        FarmToggle.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+        Status.Text = "Trạng thái: TẮT"
+        Status.TextColor3 = Color3.new(1, 0, 0)
+    end
+end)
+
+-- ==================== AUTO FARM LOGIC ====================
+spawn(function()
+    while task.wait(0.08) do
+        if not autoFarmEnabled then continue end
+        
+        local char = player.Character
+        if not char or not char:FindFirstChild("HumanoidRootPart") then continue end
+        
+        local root = char.HumanoidRootPart
+        
+        if not root:FindFirstChild("GrokHover") then
+            local bv = Instance.new("BodyVelocity")
+            bv.Name = "GrokHover"
+            bv.MaxForce = Vector3.new(0, math.huge, 0)
+            bv.Velocity = Vector3.new(0,0,0)
+            bv.Parent = root
+        end
+        
+        root.Size = Vector3.new(32, 32, 32)
+        root.Transparency = 0.7
+        
+        local target = nil
+        local minDist = math.huge
+        
+        for _, enemy in ipairs(game.Workspace.Enemies:GetChildren()) do
+            if enemy:FindFirstChild("Humanoid") and enemy.Humanoid.Health > 0 and enemy:FindFirstChild("HumanoidRootPart") then
+                local dist = (enemy.HumanoidRootPart.Position - root.Position).Magnitude
+                if dist < minDist and dist < 200 then
+                    minDist = dist
+                    target = enemy
+                end
+            end
+        end
+
+        if target then
+            local pos = target.HumanoidRootPart.Position
+            root.CFrame = CFrame.new(pos.X, pos.Y + 26, pos.Z) * CFrame.Angles(0, math.rad(180), 0)
+
+            local vim = game:GetService("VirtualInputManager")
+            vim:SendMouseButtonEvent(0,0,0,true,game,1)
+            task.wait(0.02)
+            vim:SendMouseButtonEvent(0,0,0,false,game,1)
+        end
+    end
+end)
+
+game.StarterGui:SetCore("SendNotification", {
+    Title = "Grok V15",
+    Text = "Load xong!\nNhấn nút tròn đỏ nhỏ để mở menu",
+    Duration = 8
+})
